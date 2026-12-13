@@ -1,9 +1,7 @@
 # AgentOps
 
-AgentOps aims for **Agentic-level software development**:
-
-- AgentOps is a direction for shared Agentic-level software engineering across repositories.
-- The goal is to provide one AI-driven software engineering workflow for all business repositories.
+- AgentOps is a direction for shared **Agentic-level** software engineering **across repositories**.
+- The goal is to provide one **AI-driven software engineering workflow** for all business repositories.
 
 ## Target operating level
 
