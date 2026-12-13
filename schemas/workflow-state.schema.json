@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentOps workflow state",
+  "type": "object",
+  "required": ["feature", "userStories"],
+  "$defs": {
+    "approval": {
+      "type": "object",
+      "required": ["approvedBy", "approvedAt"],
+      "properties": {
+        "approvedBy": { "type": "string" },
+        "approvedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "gateState": {
+      "enum": ["ANALYZING", "WAITING_APPROVAL", "APPROVED"]
+    },
+    "task": {
+      "type": "object",
+      "required": ["id", "state"],
+      "properties": {
+        "id": { "type": "string" },
+        "state": {
+          "enum": ["ANALYZING", "WAITING_APPROVAL", "APPROVED", "IMPLEMENTING", "VERIFYING", "WAITING_REVIEW", "COMPLETED"]
+        },
+        "approval": { "$ref": "#/$defs/approval" },
+        "feedback": { "type": "array", "items": { "type": "string" } }
+      },
+      "if": { "properties": { "state": { "enum": ["APPROVED", "IMPLEMENTING", "VERIFYING", "WAITING_REVIEW", "COMPLETED"] } } },
+      "then": { "required": ["approval"] }
+    },
+    "userStory": {
+      "type": "object",
+      "required": ["id", "state", "tasks"],
+      "properties": {
+        "id": { "type": "string" },
+        "state": { "$ref": "#/$defs/gateState" },
+        "approval": { "$ref": "#/$defs/approval" },
+        "feedback": { "type": "array", "items": { "type": "string" } },
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } }
+      },
+      "if": { "properties": { "state": { "const": "APPROVED" } } },
+      "then": { "required": ["approval"] }
+    }
+  },
+  "properties": {
+    "feature": {
+      "type": "object",
+      "required": ["id", "state"],
+      "properties": {
+        "id": { "type": "string" },
+        "state": { "$ref": "#/$defs/gateState" },
+        "approval": { "$ref": "#/$defs/approval" },
+        "feedback": { "type": "array", "items": { "type": "string" } }
+      },
+      "if": { "properties": { "state": { "const": "APPROVED" } } },
+      "then": { "required": ["approval"] }
+    },
+    "userStories": { "type": "array", "items": { "$ref": "#/$defs/userStory" } }
+  }
+}

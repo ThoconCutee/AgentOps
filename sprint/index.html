@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sprint</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sprint board</h1>
+    <select id="sprint" aria-label="Sprint"></select>
+    <button id="add-sprint">+ Sprint</button>
+    <button id="rename-sprint">Rename</button>
+  </header>
+  <main>
+    <div class="toolbar">
+      <button class="primary" id="new-us">+ New User Story</button>
+      <span id="count"></span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Title</th><th>Type</th><th>Status</th><th>Related</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <script src="store.js"></script>
+  <script>
+    var data = Store.load();
+    var esc = Store.esc;
+    var select = document.getElementById("sprint");
+    var rowsEl = document.getElementById("rows");
+
+    function currentSprint() {
+      return localStorage.getItem("agentops.sprint.current") || data.sprints[0].id;
+    }
+
+    function renderSprints() {
+      var cur = currentSprint();
+      if (!data.sprints.some(function (s) { return s.id === cur; })) cur = data.sprints[0].id;
+      select.innerHTML = data.sprints.map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (s.id === cur ? " selected" : "") + ">" + esc(s.name) + "</option>";
+      }).join("");
+      localStorage.setItem("agentops.sprint.current", cur);
+    }
+
+    function statusCell(s) {
+      return '<span class="status"><span class="dot s-' + esc(s.toLowerCase().replace(/ /g, "-")) + '"></span>' + esc(s) + "</span>";
+    }
+
+    function relatedCell(t) {
+      return t.related.map(function (id) {
+        var r = Store.find(data, id);
+        return r ? '<a href="ticket.html?id=' + r.id + '">#' + r.id + "</a>" : "";
+      }).join(", ");
+    }
+
+    function row(t, isTask) {
+      return '<tr class="' + (isTask ? "task" : "us") + '"><td>' + t.id + '</td><td><a href="ticket.html?id=' + t.id + '">' + esc(t.title) + "</a></td>" +
+        '<td class="' + (isTask ? "type-task" : "type-us") + '">' + esc(t.type) + "</td><td>" + statusCell(t.status) + "</td><td>" + relatedCell(t) + "</td></tr>";
+    }
+
+    function renderRows() {
+      var sid = select.value;
+      var inSprint = data.tickets.filter(function (t) { return t.sprintId === sid; });
+      var shown = {};
+      var html = "";
+      var count = 0;
+      inSprint.filter(function (t) { return t.type === "User Story"; }).forEach(function (us) {
+        html += row(us, false); count++; shown[us.id] = true;
+        inSprint.filter(function (t) { return t.parentId === us.id; }).forEach(function (t) {
+          html += row(t, true); count++; shown[t.id] = true;
+        });
+      });
+      // Tasks whose parent is missing or lives in another sprint.
+      inSprint.filter(function (t) { return !shown[t.id]; }).forEach(function (t) { html += row(t, true); count++; });
+      rowsEl.innerHTML = html || '<tr><td colspan="5" class="empty">No tickets in this sprint.</td></tr>';
+      document.getElementById("count").textContent = count + " item(s)";
+    }
+
+    select.addEventListener("change", function () {
+      localStorage.setItem("agentops.sprint.current", select.value);
+      renderRows();
+    });
+    document.getElementById("new-us").addEventListener("click", function () {
+      location.href = "ticket.html?new=User%20Story&sprint=" + encodeURIComponent(select.value);
+    });
+    document.getElementById("add-sprint").addEventListener("click", function () {
+      var name = prompt("Sprint name", "Sprint " + (data.sprints.length + 1));
+      if (!name) return;
+      var s = { id: "sprint-" + Date.now(), name: name };
+      data.sprints.push(s);
+      Store.save(data);
+      localStorage.setItem("agentops.sprint.current", s.id);
+      renderSprints(); renderRows();
+    });
+    document.getElementById("rename-sprint").addEventListener("click", function () {
+      var s = data.sprints.filter(function (x) { return x.id === select.value; })[0];
+      var name = prompt("Sprint name", s.name);
+      if (!name) return;
+      s.name = name;
+      Store.save(data);
+      renderSprints(); renderRows();
+    });
+
+    renderSprints();
+    renderRows();
+  </script>
+</body>
+</html>

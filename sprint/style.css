@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px "Segoe UI", Arial, sans-serif; color: #201f1e; background: #f3f2f1; }
+header { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: #0078d4; color: #fff; }
+header h1 { font-size: 16px; margin: 0 16px 0 0; font-weight: 600; }
+header select, header button { font: inherit; padding: 5px 8px; }
+main { padding: 20px; max-width: 1100px; margin: 0 auto; }
+a { color: #0078d4; text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { cursor: pointer; border: 1px solid #8a8886; background: #fff; border-radius: 2px; padding: 5px 12px; font: inherit; }
+button.primary { background: #0078d4; border-color: #0078d4; color: #fff; }
+button.danger { color: #a4262c; border-color: #a4262c; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #edebe9; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #edebe9; vertical-align: top; }
+th { background: #faf9f8; font-weight: 600; }
+tr.task td:nth-child(2) { padding-left: 32px; }
+.type-us { color: #009ccc; font-weight: 600; }
+.type-task { color: #b8860b; font-weight: 600; }
+.status { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.s-new { background: #b2b2b2; }
+.s-in-process { background: #007acc; }
+.s-in-review { background: #ff9d00; }
+.s-closed { background: #339933; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+.empty { padding: 24px; color: #605e5c; text-align: center; }
+form { background: #fff; border: 1px solid #edebe9; padding: 20px; display: grid; gap: 14px; }
+label { display: grid; gap: 4px; font-weight: 600; }
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #8a8886; border-radius: 2px; }
+textarea { min-height: 90px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.actions { display: flex; gap: 8px; }
+.section { margin-top: 20px; }
+.section h2 { font-size: 15px; margin: 0 0 8px; }

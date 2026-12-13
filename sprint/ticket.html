@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ticket</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="index.html" style="color:#fff">&larr; Sprint board</a></h1>
+    <span id="heading"></span>
+  </header>
+  <main>
+    <form id="form">
+      <label>Title <input id="title" required></label>
+      <div class="row">
+        <label>Type <select id="type"></select></label>
+        <label>Status <select id="status"></select></label>
+      </div>
+      <div class="row">
+        <label>Sprint <select id="sprintId"></select></label>
+        <label>Assignee <input id="assignee"></label>
+      </div>
+      <label id="parent-wrap">Parent User Story <select id="parentId"></select></label>
+      <label>Related (Ctrl/Cmd-click to select several) <select id="related" multiple size="6"></select></label>
+      <label>Description <textarea id="description"></textarea></label>
+      <label>Acceptance criteria <textarea id="acceptance"></textarea></label>
+      <div class="actions">
+        <button class="primary" type="submit">Save</button>
+        <button type="button" id="cancel">Cancel</button>
+        <button type="button" class="danger" id="delete">Delete</button>
+      </div>
+    </form>
+    <div class="section" id="children-section">
+      <h2>Tasks</h2>
+      <table><tbody id="children"></tbody></table>
+      <p><button id="add-task" type="button">+ Add Task</button></p>
+    </div>
+  </main>
+  <script src="store.js"></script>
+  <script>
+    var data = Store.load();
+    var esc = Store.esc;
+    var params = new URLSearchParams(location.search);
+    var id = params.has("id") ? parseInt(params.get("id"), 10) : null;
+    var ticket = id ? Store.find(data, id) : null;
+    var isNew = !ticket;
+    var $ = function (x) { return document.getElementById(x); };
+
+    if (isNew && !params.has("new")) { location.replace("index.html"); }
+
+    var draft = ticket || {
+      type: params.get("new") || "User Story",
+      status: "New",
+      sprintId: params.get("sprint") || data.sprints[0].id,
+      parentId: params.get("parent") ? parseInt(params.get("parent"), 10) : null,
+      related: [], assignee: "", title: "", description: "", acceptance: ""
+    };
+
+    function opts(list, selected, labelFn) {
+      return list.map(function (v) {
+        var val = typeof v === "object" ? v.id : v;
+        var label = labelFn ? labelFn(v) : v;
+        return '<option value="' + esc(val) + '"' + (String(val) === String(selected) ? " selected" : "") + ">" + esc(label) + "</option>";
+      }).join("");
+    }
+
+    function renderParent() {
+      var isTask = $("type").value === "Task";
+      $("parent-wrap").style.display = isTask ? "" : "none";
+      var stories = data.tickets.filter(function (t) { return t.type === "User Story" && t.id !== draft.id; });
+      $("parentId").innerHTML = '<option value="">(none)</option>' + opts(stories, draft.parentId, function (t) { return "#" + t.id + " " + t.title; });
+    }
+
+    function renderChildren() {
+      var show = !isNew && draft.type === "User Story";
+      $("children-section").style.display = show ? "" : "none";
+      if (!show) return;
+      var kids = data.tickets.filter(function (t) { return t.parentId === draft.id; });
+      $("children").innerHTML = kids.map(function (t) {
+        return "<tr><td>" + t.id + '</td><td><a href="ticket.html?id=' + t.id + '">' + esc(t.title) + "</a></td><td>" + esc(t.status) + "</td></tr>";
+      }).join("") || '<tr><td class="empty">No tasks yet.</td></tr>';
+    }
+
+    function render() {
+      $("heading").textContent = isNew ? "New " + draft.type : draft.type + " #" + draft.id;
+      $("title").value = draft.title;
+      $("type").innerHTML = opts(Store.TYPES, draft.type);
+      $("status").innerHTML = opts(Store.STATUSES, draft.status);
+      $("sprintId").innerHTML = opts(data.sprints, draft.sprintId, function (s) { return s.name; });
+      $("assignee").value = draft.assignee;
+      $("description").value = draft.description;
+      $("acceptance").value = draft.acceptance;
+      renderParent();
+      $("related").innerHTML = data.tickets.filter(function (t) { return t.id !== draft.id; }).map(function (t) {
+        return '<option value="' + t.id + '"' + (draft.related.indexOf(t.id) >= 0 ? " selected" : "") + ">#" + t.id + " " + esc(t.type) + ": " + esc(t.title) + "</option>";
+      }).join("");
+      $("delete").style.display = isNew ? "none" : "";
+      renderChildren();
+    }
+
+    $("type").addEventListener("change", renderParent);
+
+    $("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var isTask = $("type").value === "Task";
+      var fields = {
+        title: $("title").value.trim(),
+        type: $("type").value,
+        status: $("status").value,
+        sprintId: $("sprintId").value,
+        assignee: $("assignee").value.trim(),
+        description: $("description").value,
+        acceptance: $("acceptance").value,
+        parentId: isTask && $("parentId").value ? parseInt($("parentId").value, 10) : null
+      };
+      var related = Array.prototype.filter.call($("related").options, function (o) { return o.selected; })
+        .map(function (o) { return parseInt(o.value, 10); });
+      var t = isNew ? Store.addTicket(data, fields) : Object.assign(ticket, fields);
+      Store.setRelated(data, t.id, related);
+      Store.save(data);
+      location.href = "index.html";
+    });
+
+    $("cancel").addEventListener("click", function () { location.href = "index.html"; });
+
+    $("delete").addEventListener("click", function () {
+      if (!confirm("Delete #" + ticket.id + "? Child tasks are kept but unparented.")) return;
+      Store.removeTicket(data, ticket.id);
+      Store.save(data);
+      location.href = "index.html";
+    });
+
+    $("add-task").addEventListener("click", function () {
+      location.href = "ticket.html?new=Task&parent=" + draft.id + "&sprint=" + encodeURIComponent(draft.sprintId);
+    });
+
+    render();
+  </script>
+</body>
+</html>

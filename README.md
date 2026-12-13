@@ -10,6 +10,12 @@
 - Humans approve checkpoints.
 - This repository-level vision is a direction statement, not an implementation claim.
 
+## Workflow
+
+- Hierarchy is `Feature > User Story > Task`, with human approval gates at each level.
+- See [operating model](docs/operating-model.md).
+- Local sprint board: open [`sprint/index.html`](sprint/index.html) in a browser.
+
 ## Documentation principles
 
 - Write in English, having structure, using bullet points.
