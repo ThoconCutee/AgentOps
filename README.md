@@ -1,20 +1,22 @@
 # AgentOps
 
-AgentOps is a framework direction for operating AI agents across software repositories. The goal is to provide one AI-driven software engineering workflow for all business repositories, while keeping humans in control of consequential decisions.
+AgentOps aims for **Agentic-level software development**:
+
+- AgentOps is a framework direction for operating AI agents across software repositories.
+- The goal is to provide one AI-driven software engineering workflow for all business repositories, while keeping humans in control of consequential decisions.
 
 ## Target operating level
 
-AgentOps aims for **Agentic level software development**:
+- Agents execute work in loops.
+- Software changes are broken into reviewable steps.
+- Humans approve work at checkpoints.
+- This repository-level vision is a direction statement, not an implementation claim.
 
-- agents execute work in loops;
-- software changes are broken into reviewable steps;
-- humans approve work at checkpoints;
-- repository-specific business context can be added without copying the entire system into every project.
+## Documentation principles
 
-This repository-level vision is a direction statement, not an implementation claim.
-
-## Documentation principle
-
-Documentation should improve agent execution, not merely accumulate information. Keep instructions concise, task-relevant, current, and evidence-based; excess or conflicting context may reduce task completion and increase inference cost.
-
-See [Agentic SE: key insight](docs/agentic-se-key-insight.md) for the concise rationale behind this principle.
+- Write in English, using bullet points, with clear structure.
+- Keep documentation as concise and direct insight or context for decisions or actions.
+  - Documentation should improve agent execution, not merely accumulate information.
+- Do not accumulate information or over-specify details.
+  - Excess or conflicting context may reduce task completion and increase inference cost.
+- Remove conflicts and stale guidance.
